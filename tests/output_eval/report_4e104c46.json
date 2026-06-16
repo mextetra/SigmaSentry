@@ -1,0 +1,23 @@
+{
+  "report_id": "4e104c46-f3d9-4c94-a439-355a7b2fc615",
+  "timestamp": "2026-06-15T21:20:52.969893+00:00",
+  "sample_rate": 16000,
+  "audio_duration_s": 4.0,
+  "clean_transcript": "",
+  "attacked_transcript": "",
+  "defended_transcript": "",
+  "attack_wer": 0.0,
+  "defense_wer": 0.0,
+  "defense_recovery_pct": 100.0,
+  "attack_type": "psychoacoustic",
+  "attack_intensity": 0.6,
+  "attack_snr_db": 36.29,
+  "defenses_applied": [
+    "bandpass_filter",
+    "downsample_resample",
+    "phase_randomize"
+  ],
+  "verdict": "SECURE",
+  "verdict_reason": "Defense WER 0.0% \u2264 threshold 15.0%. System hardened successfully.",
+  "total_time_s": 15.281
+}

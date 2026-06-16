@@ -1,0 +1,23 @@
+{
+  "report_id": "11985032-dc23-4970-b9b8-45401ac68b30",
+  "timestamp": "2026-06-15T21:19:51.591447+00:00",
+  "sample_rate": 16000,
+  "audio_duration_s": 5.0,
+  "clean_transcript": "",
+  "attacked_transcript": "",
+  "defended_transcript": "",
+  "attack_wer": 0.0,
+  "defense_wer": 0.0,
+  "defense_recovery_pct": 100.0,
+  "attack_type": "ultrasonic_noise",
+  "attack_intensity": 0.4,
+  "attack_snr_db": 27.45,
+  "defenses_applied": [
+    "bandpass_filter",
+    "downsample_resample",
+    "phase_randomize"
+  ],
+  "verdict": "SECURE",
+  "verdict_reason": "Defense WER 0.0% \u2264 threshold 15.0%. System hardened successfully.",
+  "total_time_s": 15.338
+}

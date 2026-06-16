@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SigmaSentry — Audio AI Security Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="cyber-grid-bg"></div>
+    
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="dashboard-header">
+            <div class="logo-area">
+                <div class="logo-hexagon">
+                    <span class="logo-symbol">Σ</span>
+                </div>
+                <div>
+                    <h1>SigmaSentry</h1>
+                    <p class="subtitle">ASR Adversarial Hardening Gateway</p>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <span class="status-ping"></span>
+                <span class="status-text">Gateway Online</span>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <div class="dashboard-layout">
+            
+            <!-- LEFT PANEL: CONTROLS -->
+            <section class="panel controls-panel">
+                <div class="panel-header">
+                    <h2> Threat Configuration</h2>
+                </div>
+                
+                <form id="analyze-form" class="controls-form">
+                    <!-- Audio Input Option -->
+                    <div class="form-group">
+                        <label>Audio Source</label>
+                        <div class="radio-toggle-group">
+                            <input type="radio" id="src-sliced" name="audio_source" value="sliced" checked>
+                            <label for="src-sliced">Pre-sliced Commands</label>
+                            
+                            <input type="radio" id="src-upload" name="audio_source" value="upload">
+                            <label for="src-upload">Custom Upload</label>
+                        </div>
+                    </div>
+
+                    <!-- Pre-sliced select -->
+                    <div id="sliced-selector-group" class="form-group animate-fade">
+                        <label for="sliced-select">Select Test Recording</label>
+                        <select id="sliced-select" class="cyber-select">
+                            <option value="" disabled selected>Loading test audio...</option>
+                        </select>
+                        <div class="audio-preview-container">
+                            <audio id="source-preview" controls></audio>
+                        </div>
+                    </div>
+
+                    <!-- Custom upload -->
+                    <div id="upload-selector-group" class="form-group hidden animate-fade">
+                        <label for="audio-upload">Upload WAV File</label>
+                        <div class="file-upload-zone" id="drop-zone">
+                            <input type="file" id="audio-upload" accept=".wav,.flac,.ogg" class="file-input">
+                            <div class="upload-content">
+                                <span class="upload-icon">⇪</span>
+                                <p class="upload-text">Drag & drop or click to browse</p>
+                                <span class="upload-sub">WAV, FLAC, or OGG only</span>
+                            </div>
+                        </div>
+                        <div id="file-name-display" class="file-name-display hidden"></div>
+                    </div>
+
+                    <!-- Attack type -->
+                    <div class="form-group">
+                        <label for="attack-method">Attack Vector</label>
+                        <select id="attack-method" class="cyber-select">
+                            <option value="ultrasonic_noise">Ultrasonic Modulation (18-20 kHz Carrier)</option>
+                            <option value="psychoacoustic">Psychoacoustic Masking (Audible Mask)</option>
+                            <option value="fgsm">FGSM Adversarial Perturbation</option>
+                        </select>
+                    </div>
+
+                    <!-- Attack intensity -->
+                    <div class="form-group">
+                        <div class="label-with-val">
+                            <label for="attack-intensity">Perturbation Amplitude (ε)</label>
+                            <span id="intensity-val" class="field-val">0.30</span>
+                        </div>
+                        <input type="range" id="attack-intensity" min="0.0" max="1.0" step="0.05" value="0.30" class="cyber-range">
+                    </div>
+
+                    <!-- Whisper Evaluation Toggle -->
+                    <div class="form-group check-group">
+                        <input type="checkbox" id="run-eval" checked class="cyber-checkbox">
+                        <label for="run-eval">Run Whisper Speech Recognition Evaluation</label>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn btn-primary">
+                        <span class="btn-text">Execute Threat Cycle</span>
+                        <div class="loader hidden"></div>
+                    </button>
+                </form>
+            </section>
+
+            <!-- RIGHT PANEL: CONTENT & RESULTS -->
+            <div class="results-column">
+                
+                <!-- SENTRY VERDICT -->
+                <div id="verdict-banner" class="verdict-banner unanalyzed animate-fade">
+                    <div class="verdict-icon">⚔</div>
+                    <div class="verdict-text-group">
+                        <h2 id="verdict-title">System Status: Awaiting Input</h2>
+                        <p id="verdict-desc">Configure a threat vector and select an audio sample to test the ASR hardening pipeline.</p>
+                    </div>
+                </div>
+
+                <!-- ULTRASONIC DETECTOR WARNING -->
+                <div id="detector-banner" class="detector-banner hidden animate-fade">
+                    <div class="detector-header">
+                        <span class="warning-badge">⚠️ ULTRASONIC carrier DETECTED</span>
+                        <span id="detector-energy" class="detector-energy">Ratio: 0.000</span>
+                    </div>
+                    <p id="detector-reason">MEMS non-linear rectification simulator flagged modulated activity in the inaudible spectrum (>15 kHz).</p>
+                </div>
+
+                <!-- SANITIZER ALERT -->
+                <div id="sanitizer-banner" class="sanitizer-banner hidden animate-fade">
+                    <div class="sanitizer-header">
+                        <span class="sanitizer-badge">🛡️ INJECTION ATTACK BLOCKED</span>
+                        <span id="sanitizer-type" class="sanitizer-type">SQL_INJECTION</span>
+                    </div>
+                    <p class="sanitizer-desc">ASR command validation layer identified a command execution threat in the transcribed text.</p>
+                    <div class="sanitizer-comparison">
+                        <div class="comp-box">
+                            <span class="label">Raw Whisper ASR</span>
+                            <code id="sanitizer-raw">DROP TABLE users;</code>
+                        </div>
+                        <div class="comp-box">
+                            <span class="label">Sanitized Execution</span>
+                            <code id="sanitizer-clean">[REDACTED SQL CONTENT]</code>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- METRICS GRID -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon pink">⚡</div>
+                        <div class="metric-info">
+                            <span class="metric-title">Attack Impact (WER)</span>
+                            <h3 id="metric-attack-wer">--</h3>
+                            <p class="metric-sub">Transcription distortion</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon green">🛡</div>
+                        <div class="metric-info">
+                            <span class="metric-title">Defense Accuracy (WER)</span>
+                            <h3 id="metric-defense-wer">--</h3>
+                            <p class="metric-sub">Post-hardening transcription</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon cyan">↺</div>
+                        <div class="metric-info">
+                            <span class="metric-title">Defense Recovery</span>
+                            <h3 id="metric-recovery">--</h3>
+                            <p class="metric-sub">Percent error recovered</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon gold">📶</div>
+                        <div class="metric-info">
+                            <span class="metric-title">Attack SNR</span>
+                            <h3 id="metric-snr">--</h3>
+                            <p class="metric-sub">Signal-to-Noise Ratio</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AUDIO AUDIT PLAYERS -->
+                <section class="panel playback-panel hidden animate-fade" id="playback-section">
+                    <div class="panel-header">
+                        <h2>🔊 Defensive Signal Auditing</h2>
+                    </div>
+                    <div class="playback-grid">
+                        <div class="player-row">
+                            <span class="player-label cyan">Clean Source</span>
+                            <audio id="play-clean" controls class="cyber-player"></audio>
+                        </div>
+                        <div class="player-row">
+                            <span class="player-label pink">Attacked State</span>
+                            <audio id="play-attacked" controls class="cyber-player"></audio>
+                        </div>
+                        <div class="player-row">
+                            <span class="player-label green">Hardened Output</span>
+                            <audio id="play-defended" controls class="cyber-player"></audio>
+                        </div>
+                        <div class="player-row">
+                            <span class="player-label gold">Redacted Demo</span>
+                            <audio id="play-redacted" controls class="cyber-player"></audio>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SIDE-BY-SIDE TRANSCRIPTS -->
+                <section class="panel transcript-panel hidden animate-fade" id="transcript-section">
+                    <div class="panel-header">
+                        <h2>📝 Comparative Transcriptions</h2>
+                    </div>
+                    <div class="transcript-columns">
+                        <div class="transcript-card clean">
+                            <div class="card-header">Clean Ground Truth</div>
+                            <div class="card-body" id="trans-clean">--</div>
+                        </div>
+                        <div class="transcript-card attacked">
+                            <div class="card-header">ASR Attack Output</div>
+                            <div class="card-body" id="trans-attacked">--</div>
+                        </div>
+                        <div class="transcript-card defended">
+                            <div class="card-header">Hardened Sentry Output</div>
+                            <div class="card-body" id="trans-defended">--</div>
+                        </div>
+                        <div class="transcript-card redacted">
+                            <div class="card-header">Acoustic Redacted (1s-2.2s)</div>
+                            <div class="card-body" id="trans-redacted">--</div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- SPECTROGRAM COMPARISON -->
+                <section class="panel spectrogram-panel hidden animate-fade" id="spectrogram-section">
+                    <div class="panel-header">
+                        <h2>📊 Threat Spectrogram Visualizer</h2>
+                    </div>
+                    <div class="spectrogram-container">
+                        <img id="spectrogram-image" src="" alt="Threat Spectrogram Comparison" class="spectrogram-img">
+                    </div>
+                </section>
+
+                <!-- QWEN SECURITY ADVISORY -->
+                <section class="panel advisor-panel hidden animate-fade" id="advisor-section">
+                    <div class="panel-header">
+                        <h2>🧠 AI Security Advisory Recommendation (Local Qwen)</h2>
+                    </div>
+                    <div class="advisor-content">
+                        <div class="advisor-icon">🤖</div>
+                        <div class="advisor-bubble">
+                            <p id="advisor-text">Analyzing...</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

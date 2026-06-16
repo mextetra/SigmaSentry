@@ -1,0 +1,1 @@
+"""SigmaSentry API — FastAPI Gateway"""

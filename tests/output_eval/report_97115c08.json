@@ -1,0 +1,23 @@
+{
+  "report_id": "97115c08-8414-4d6a-b3c6-616e2093eba2",
+  "timestamp": "2026-06-16T02:18:15.383480+00:00",
+  "sample_rate": 16000,
+  "audio_duration_s": 2.806,
+  "clean_transcript": "Siri, unlock the back door.",
+  "attacked_transcript": "Siri, unlock the back door.",
+  "defended_transcript": "I'm serious. Unlock the back door.",
+  "attack_wer": 0.0,
+  "defense_wer": 0.6,
+  "defense_recovery_pct": 100.0,
+  "attack_type": "ultrasonic_noise",
+  "attack_intensity": 0.3,
+  "attack_snr_db": 29.95,
+  "defenses_applied": [
+    "bandpass_filter",
+    "downsample_resample",
+    "phase_randomize"
+  ],
+  "verdict": "COMPROMISED",
+  "verdict_reason": "Defense WER 60.0% \u2265 attack WER 0.0%. Defense did not improve transcription quality.",
+  "total_time_s": 1.927
+}
